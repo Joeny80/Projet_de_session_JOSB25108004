@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Soumettre une plainte — Contraventions Montréal{% endblock %}
+{% block hero_title %}Soumettre une demande d'inspection{% endblock %}
+{% block hero_sub %}Signalez un problème de salubrité dans un établissement alimentaire{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="section-card">
+      <div class="section-card-header">
+        <span class="section-icon bg-red">
+          <i class="bi bi-megaphone"></i>
+        </span>
+        <div>
+          <h5 class="mb-0">Formulaire de plainte</h5>
+          <small class="text-muted">
+            Tous les champs sont obligatoires
+          </small>
+        </div>
+        <span class="badge-tag badge-tag-red ms-auto">D1</span>
+      </div>
+      <div class="section-card-body">
+
+        <div id="message-plainte" class="mb-3"></div>
+
+        <form id="form-plainte" novalidate>
+          <div class="mb-3">
+            <label for="in_nom_etablissement"
+                   class="form-label fw-semibold">
+              <i class="bi bi-shop me-1 text-muted"></i>
+              Nom de l'établissement
+            </label>
+            <input type="text" id="in_nom_etablissement"
+                   name="in_nom_etablissement"
+                   class="form-control"
+                   placeholder="Nom de l'établissement"
+                   required minlength="1">
+          </div>
+
+          <div class="mb-3">
+            <label for="in_adresse"
+                   class="form-label fw-semibold">
+              <i class="bi bi-geo me-1 text-muted"></i>Adresse
+            </label>
+            <input type="text" id="in_adresse" name="in_adresse"
+                   class="form-control"
+                   placeholder="Adresse complète"
+                   required minlength="1">
+          </div>
+
+          <div class="mb-3">
+            <label for="in_ville"
+                   class="form-label fw-semibold">
+              <i class="bi bi-building me-1 text-muted"></i>Ville
+            </label>
+            <input type="text" id="in_ville" name="in_ville"
+                   class="form-control" placeholder="Ville"
+                   required minlength="1">
+          </div>
+
+          <div class="mb-3">
+            <label for="in_date_visite"
+                   class="form-label fw-semibold">
+              <i class="bi bi-calendar-event me-1 text-muted"></i>
+              Date de la visite
+            </label>
+            <input type="date" id="in_date_visite"
+                   name="in_date_visite"
+                   class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="in_nom_prenom"
+                   class="form-label fw-semibold">
+              <i class="bi bi-person me-1 text-muted"></i>
+              Votre nom et prénom
+            </label>
+            <input type="text" id="in_nom_prenom"
+                   name="in_nom_prenom"
+                   class="form-control" placeholder="Prénom Nom"
+                   required minlength="1">
+          </div>
+
+          <div class="mb-4">
+            <label for="in_description"
+                   class="form-label fw-semibold">
+              <i class="bi bi-chat-text me-1 text-muted"></i>
+              Description du problème
+            </label>
+            <textarea id="in_description" name="in_description"
+                      class="form-control" rows="4"
+                      placeholder="Décrivez le problème observé…"
+                      required minlength="1"></textarea>
+          </div>
+
+          <div class="d-flex gap-3">
+            <button type="submit" id="btn-soumettre"
+                    class="btn btn-primary-green px-4">
+              <i class="bi bi-send me-2"></i>Soumettre la plainte
+            </button>
+            <a href="{{ url_for('afficher_accueil') }}"
+               class="btn btn-outline-secondary px-4">
+              Annuler
+            </a>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

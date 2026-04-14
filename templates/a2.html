@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}Accueil — Contraventions Montréal{% endblock %}
+
+{% block content %}
+
+<!-- ── A2 : Recherche par mot-clé ─────────────────────────── -->
+<div class="section-card mb-4">
+  <div class="section-card-header">
+    <span class="section-icon bg-green">
+      <i class="bi bi-search"></i>
+    </span>
+    <div>
+      <h5 class="mb-0">Recherche de contraventions</h5>
+      <small class="text-muted">
+        Par établissement, propriétaire ou rue
+      </small>
+    </div>
+    <span class="badge-tag ms-auto">A2</span>
+  </div>
+  <div class="section-card-body">
+    <form method="POST" action="{{ url_for('traiter_recherche') }}">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <i class="bi bi-search search-icon-inner"></i>
+          <input type="search" name="search" id="champ-recherche"
+                 class="form-control search-input"
+                 placeholder="Ex : Restaurant Chez Marco, rue Saint-Denis…"
+                 required minlength="1">
+        </div>
+        <button type="submit" class="btn btn-primary-green px-4">
+          <i class="bi bi-search me-2"></i>Rechercher
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Résultats A2 (PRG) -->
+{% if resultats is not none %}
+  {% if resultats %}
+    <div class="results-banner mb-4">
+      <div class="results-banner-header">
+        <i class="bi bi-list-check me-2"></i>
+        <strong>{{ resultats | length }} résultat(s)</strong>
+        trouvé(s)
+      </div>
+      <div class="results-grid">
+        {% for res in resultats %}
+          <div class="result-card">
+            <div class="result-card-name">
+              <i class="bi bi-shop me-2"></i>{{ res[6] }}
+            </div>
+            <div class="result-card-meta">
+              <span><i class="bi bi-geo me-1"></i>{{ res[4] }},
+                {{ res[9] }}</span>
+              <span class="badge-montant">
+                <i class="bi bi-cash me-1"></i>{{ res[7] }} $
+              </span>
+            </div>
+            <div class="result-card-tags">
+              <span class="badge-status">{{ res[10] }}</span>
+              <span class="badge-cat">{{ res[12] }}</span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state mb-4">
+      <i class="bi bi-search empty-icon"></i>
+      <p>Aucune contravention trouvée pour cette recherche.</p>
+    </div>
+  {% endif %}
+{% endif %}
+
+<!-- ── A5 + D3 : Recherche par plage de dates ──────────────── -->
+<div class="section-card mb-4">
+  <div class="section-card-header">
+    <span class="section-icon bg-blue">
+      <i class="bi bi-calendar-range"></i>
+    </span>
+    <div>
+      <h5 class="mb-0">Contraventions par période</h5>
+      <small class="text-muted">Filtrer par plage de dates</small>
+    </div>
+    <span class="badge-tag badge-tag-blue ms-auto">A5</span>
+  </div>
+  <div class="section-card-body">
+    <div class="date-row">
+      <div class="date-field">
+        <label for="champ-de" class="form-label fw-semibold">
+          <i class="bi bi-calendar-event me-1 text-muted"></i>Du
+        </label>
+        <input type="date" id="champ-de" class="form-control"
+               required>
+      </div>
+      <div class="date-sep">
+        <i class="bi bi-arrow-right"></i>
+      </div>
+      <div class="date-field">
+        <label for="champ-au" class="form-label fw-semibold">
+          <i class="bi bi-calendar-event me-1 text-muted"></i>Au
+        </label>
+        <input type="date" id="champ-au" class="form-control"
+               required>
+      </div>
+      <div class="date-btn">
+        <button id="btn-chercher-dates"
+                class="btn btn-primary-blue w-100">
+          <i class="bi bi-funnel me-2"></i>Filtrer
+        </button>
+      </div>
+    </div>
+
+    <div id="message-d3" class="mt-3"></div>
+    <div id="tableau" class="mt-3"></div>
+
+    <!-- Modal D3 -->
+    <div class="modal fade" id="modal-modifier" tabindex="-1"
+         aria-labelledby="modal-modifier-titre" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-modern">
+          <div class="modal-header-modern">
+            <span class="modal-icon">
+              <i class="bi bi-pencil-square"></i>
+            </span>
+            <h5 class="modal-title" id="modal-modifier-titre">
+              Modifier le contrevenant
+            </h5>
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Fermer"></button>
+          </div>
+          <div class="modal-body p-4">
+            <input type="hidden" id="modif-nom-original">
+            <div class="mb-3">
+              <label for="modif-nom" class="form-label fw-semibold">
+                <i class="bi bi-shop me-1"></i>Nouveau nom
+              </label>
+              <input type="text" id="modif-nom"
+                     class="form-control" required minlength="1">
+            </div>
+            <div class="mb-3">
+              <label for="modif-proprietaire"
+                     class="form-label fw-semibold">
+                <i class="bi bi-person me-1"></i>Nouveau propriétaire
+              </label>
+              <input type="text" id="modif-proprietaire"
+                     class="form-control" required minlength="1">
+            </div>
+            <hr class="my-3">
+            <p class="text-muted small mb-2">
+              <i class="bi bi-lock me-1"></i>
+              Authentification administrateur requise (D4)
+            </p>
+            <div class="row g-2">
+              <div class="col-6">
+                <input type="text" id="auth-user"
+                       class="form-control"
+                       placeholder="Identifiant">
+              </div>
+              <div class="col-6">
+                <input type="password" id="auth-pass"
+                       class="form-control"
+                       placeholder="Mot de passe">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-0 px-4 pb-4">
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    data-bs-dismiss="modal">
+              Annuler
+            </button>
+            <button type="button" id="btn-confirmer-modif"
+                    class="btn btn-primary-blue px-4">
+              <i class="bi bi-check2 me-1"></i>Enregistrer
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── A6 : Infractions par restaurant ─────────────────────── -->
+<div class="section-card mb-4">
+  <div class="section-card-header">
+    <span class="section-icon bg-orange">
+      <i class="bi bi-shop"></i>
+    </span>
+    <div>
+      <h5 class="mb-0">Infractions par restaurant</h5>
+      <small class="text-muted">
+        Sélectionnez un établissement dans la liste
+      </small>
+    </div>
+    <span class="badge-tag badge-tag-orange ms-auto">A6</span>
+  </div>
+  <div class="section-card-body">
+    <div class="select-wrap">
+      <i class="bi bi-chevron-down select-chevron"></i>
+      <select id="restaurant" name="restaurant"
+              class="form-select select-modern">
+        <option value="">— Sélectionner un restaurant —</option>
+      </select>
+    </div>
+    <div id="resultat" class="mt-3"></div>
+  </div>
+</div>
+
+{% endblock %}

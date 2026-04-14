@@ -1,0 +1,185 @@
+#%RAML 1.0
+title: REST API — INF5190 Projet de session Hiver 2026
+mediaType: application/json
+
+types:
+  Contravention:
+    properties:
+      con_id_poursuite:  string
+      con_business_id:   string
+      con_date:          string
+      con_description:   string
+      con_adresse:       string
+      con_date_jugement: string
+      con_etablissement: string
+      con_montant:       string
+      con_proprietaire:  string
+      con_ville:         string
+      con_statut:        string
+      con_date_statut:   string
+      con_categorie:     string
+
+  EtablissementInfractions:
+    properties:
+      con_etablissement: string
+      nombre_infraction: integer
+
+  Inspection:
+    properties:
+      nom_etablissement: string
+      adresse:           string
+      ville:             string
+      date_visite:       string
+      nom_prenom:        string
+      description:       string
+
+  ModificationContrevenant:
+    properties:
+      nouveau_nom:           string
+      nouveau_proprietaire:  string
+
+/contrevenants:
+  get:
+    description: >
+      A4 — Liste des contraventions entre deux dates (ISO 8601).
+    queryParameters:
+      du:
+        type: string
+        required: true
+        pattern: '^\d{4}-\d{2}-\d{2}$'
+        example: "2022-05-08"
+      au:
+        type: string
+        required: true
+        pattern: '^\d{4}-\d{2}-\d{2}$'
+        example: "2024-05-15"
+    responses:
+      200:
+        body:
+          application/json:
+            type: Contravention[]
+      400:
+        description: Paramètres manquants ou format invalide.
+
+/api:
+  /etablissements:
+    get:
+      description: >
+        C1 — Établissements triés par nombre d'infractions décroissant.
+      responses:
+        200:
+          body:
+            application/json:
+              type: EtablissementInfractions[]
+
+  /etablissements.xml:
+    get:
+      description: C2 — Mêmes données que C1, format XML (UTF-8).
+      responses:
+        200:
+          body:
+            application/xml:
+              description: Liste XML des établissements.
+
+  /etablissements.csv:
+    get:
+      description: C3 — Mêmes données que C1, format CSV (UTF-8).
+      responses:
+        200:
+          body:
+            text/csv:
+              description: Liste CSV des établissements.
+
+  /inspection:
+    post:
+      description: >
+        D1 — Soumet une demande d'inspection. Validé avec json-schema.
+      body:
+        application/json:
+          type: Inspection
+          example: |
+            {
+              "nom_etablissement": "Restaurant ABC",
+              "adresse": "123 rue Principale",
+              "ville": "Montréal",
+              "date_visite": "2024-06-15",
+              "nom_prenom": "Jean Dupont",
+              "description": "Présence de moisissures."
+            }
+      responses:
+        201:
+          body:
+            application/json:
+              type: Inspection
+        400:
+          description: JSON invalide ou champs manquants.
+    delete:
+      description: D2 — Supprime une demande d'inspection.
+      queryParameters:
+        nom:
+          type: string
+          required: true
+        date:
+          type: string
+          required: true
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+      responses:
+        200:
+          body:
+            application/json:
+              example: '{"message": "Inspection supprimée."}'
+        400:
+          description: Paramètres manquants ou date invalide.
+
+  /contrevenant/{nom}:
+    uriParameters:
+      nom:
+        type: string
+        description: Nom de l'établissement contrevenant.
+    put:
+      description: >
+        D3 — Modifie le nom et le propriétaire du contrevenant.
+        Authentification Basic Auth requise (D4).
+        Les modifications survivent aux synchronisations quotidiennes.
+      securedBy: [basicAuth]
+      body:
+        application/json:
+          type: ModificationContrevenant
+          example: |
+            {
+              "nouveau_nom": "Nouveau Nom Restaurant",
+              "nouveau_proprietaire": "Nouveau Propriétaire"
+            }
+      responses:
+        200:
+          body:
+            application/json:
+              example: '{"message": "Contrevenant modifié."}'
+        400:
+          description: Corps JSON invalide.
+        401:
+          description: >
+            Authentification manquante ou incorrecte (D4).
+            Identifiants définis dans config.yaml (auth.username / auth.password).
+    delete:
+      description: >
+        D3 — Supprime logiquement toutes les contraventions du contrevenant.
+        Authentification Basic Auth requise (D4).
+        La suppression survit aux synchronisations quotidiennes.
+      securedBy: [basicAuth]
+      responses:
+        200:
+          body:
+            application/json:
+              example: '{"message": "Contrevenant supprimé."}'
+        401:
+          description: Authentification manquante ou incorrecte.
+
+securitySchemes:
+  basicAuth:
+    description: >
+      D4 — HTTP Basic Authentication.
+      Identifiants définis dans config.yaml :
+        username: admin
+        password: secret1234
+    type: Basic Authentication

@@ -1,0 +1,7 @@
+Flask==3.0.3
+requests==2.31.0
+APScheduler==3.10.4
+jsonschema==4.22.0
+dicttoxml==1.7.16
+PyYAML==6.0.1
+gunicorn==22.0.0

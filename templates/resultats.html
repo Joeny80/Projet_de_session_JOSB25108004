@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Résultats de recherche{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>Résultats ({{ contraventions | length }})</h4>
+  <a href="{{ url_for('afficher_accueil') }}"
+     class="btn btn-outline-secondary">← Retour</a>
+</div>
+
+{% if contraventions %}
+  {% for res in contraventions %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <!--
+          CORRECTION : l'original affichait res[5] (con_date_jugement)
+          deux fois et n'affichait jamais res[6] (con_etablissement).
+        -->
+        <h5 class="card-title">{{ res[6] }}</h5>
+        <div class="row">
+          <div class="col-md-6">
+            <p>
+              <strong>ID poursuite :</strong> {{ res[0] }}
+            </p>
+            <p>
+              <strong>Business ID :</strong> {{ res[1] }}
+            </p>
+            <p>
+              <strong>Date :</strong> {{ res[2] }}
+            </p>
+            <p>
+              <strong>Date jugement :</strong> {{ res[5] }}
+            </p>
+            <p>
+              <strong>Date statut :</strong> {{ res[11] }}
+            </p>
+            <p>
+              <strong>Statut :</strong> {{ res[10] }}
+            </p>
+          </div>
+          <div class="col-md-6">
+            <p>
+              <strong>Description :</strong> {{ res[3] }}
+            </p>
+            <p>
+              <strong>Adresse :</strong> {{ res[4] }}
+            </p>
+            <p>
+              <strong>Propriétaire :</strong> {{ res[8] }}
+            </p>
+            <p>
+              <strong>Ville :</strong> {{ res[9] }}
+            </p>
+            <p>
+              <strong>Montant :</strong> {{ res[7] }}
+            </p>
+            <p>
+              <strong>Catégorie :</strong> {{ res[12] }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="alert alert-info">
+    Aucune contravention trouvée.
+  </div>
+{% endif %}
+
+{% endblock %}
